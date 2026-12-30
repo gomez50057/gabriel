@@ -55,6 +55,7 @@ export const HEADER_LINKS = [
 
 export const NAVBAR_LINKS = [
   { href: "/", label: "Inicio" },
+  { href: "/portafolio", label: "Portafolio" },
   { href: "/hacks", label: "Hacks" },
   {
     label: "Herramientas",
