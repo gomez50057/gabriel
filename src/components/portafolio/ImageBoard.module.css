@@ -368,6 +368,113 @@
   text-underline-offset: 4px;
 }
 
+.request {
+  margin-top: 1rem;
+  scroll-margin-top: 1rem;
+}
+
+.contact {
+  display: flex;
+  align-items: stretch;
+  gap: .5rem;
+  margin-top: .85rem;
+}
+
+.contact .requestToggle, .contact a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: .4rem;
+  min-height: 44px;
+  height: auto;
+  padding: .6rem .35rem;
+  line-height: 1.35;
+  font-size: .85rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 8px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.requestToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.draft label {
+  display: block;
+  margin-top: 1rem;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.draft label span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.draft input, .draft textarea {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
+  padding: .6rem .7rem;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  border-radius: 6px;
+  border: 1px solid var(--border-mid);
+  background: var(--surface);
+  resize: vertical;
+}
+
+.preview {
+  background: var(--surface-soft);
+  padding: .8rem;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .86rem;
+  line-height: 1.45;
+}
+
+.contact a[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.contact a + a {
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--border-mid);
+}
+
+.contact a + a[href]:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.contact a[href]:hover, .contact .requestToggle:hover {
+  background: color-mix(in srgb, var(--accent) 90%, white);
+}
+
+.shareStatus:not(:empty) {
+  margin-top: .5rem;
+  font-size: .83rem;
+  text-align: right;
+}
+
+.shareStatus input {
+  width: 100%;
+  color: inherit;
+  padding: .6rem;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
 .fullImage iframe {
   position: absolute;
   inset: 0;
@@ -483,6 +590,12 @@
 }
 
 @media (max-width: 365px) {
+  .contact .requestToggle {
+    font-size: .78rem;
+    padding-inline: .2rem;
+    gap: .25rem;
+  }
+
   .filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

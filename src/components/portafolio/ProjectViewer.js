@@ -1,9 +1,86 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Mail, Send, X } from "lucide-react";
+import { PROJECT_EMAIL, TELEGRAM_URL } from "@/config/site";
 import styles from "./ImageBoard.module.css";
 
+function ProjectRequest({ title, url }) {
+  const [expanded, setExpanded] = useState(false);
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [share, setShare] = useState("");
+  const request = useRef(null);
+  const nameInput = useRef(null);
+  const sender = name.trim();
+  const message = [
+    `Hola, Gabriel. Soy ${sender || "[tu nombre]"}.`,
+    `Me interesa un proyecto similar a «${title}».\n${url}`,
+    note.trim(),
+  ].filter(Boolean).join("\n\n");
+  const subject = encodeURIComponent(`Solicitud de un proyecto similar a ${title}`);
+  const body = encodeURIComponent(message);
+
+  useEffect(() => {
+    if (!expanded) return;
+    request.current.scrollIntoView({ block: "start" });
+    nameInput.current.focus({ preventScroll: true });
+  }, [expanded]);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setShare("copied");
+    } catch {
+      setShare("manual");
+    }
+  }
+
+  return (
+    <div className={styles.request} ref={request}>
+      <div className={styles.contact}>
+        <button type="button" className={styles.requestToggle} aria-expanded={expanded}
+          aria-controls="project-request" onClick={() => setExpanded(!expanded)}>
+          Solicitar un proyecto similar <ChevronDown size={17} />
+        </button>
+        <button type="button" title="Copiar enlace del proyecto" aria-label="Copiar enlace del proyecto" onClick={copyLink}>
+          {share === "copied" ? <Check size={19} /> : <Link2 size={19} />}
+        </button>
+      </div>
+      <div role="status" className={styles.shareStatus}>
+        {share === "copied" && "Enlace copiado"}
+        {share === "manual" && <input aria-label="Enlace del proyecto" readOnly value={url} onFocus={e => e.target.select()} />}
+      </div>
+      <div id="project-request" hidden={!expanded} className={styles.draft}>
+        <label>
+          Tu nombre
+          <input ref={nameInput} required autoComplete="name" name="name" maxLength={80}
+            value={name} onChange={event => setName(event.target.value)} />
+        </label>
+        <label>
+          Nota <span>(opcional)</span>
+          <textarea rows={3} maxLength={350} placeholder="Cuéntame qué tienes en mente"
+            value={note} onChange={event => setNote(event.target.value)} />
+        </label>
+        <h3>Vista previa del mensaje</h3>
+        <p className={styles.preview}>{message}</p>
+        <div className={styles.contact} role="group" aria-label="Continuar por">
+          <a href={sender ? `mailto:${PROJECT_EMAIL}?subject=${subject}&body=${body}` : undefined}
+            aria-disabled={!sender} title={PROJECT_EMAIL}>
+            <Mail size={17} /> Correo
+          </a>
+          <a href={sender ? `${TELEGRAM_URL}?text=${body}` : undefined}
+            aria-disabled={!sender} target="_blank" rel="noopener noreferrer" title="@gomez50057">
+            <Send size={17} /> Telegram
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectDetails({ item }) {
+  const url = new URL("/portafolio", window.location.origin);
+  url.searchParams.set("proyecto", item.slug);
   const label = item.videoId ? "Ver en YouTube" : item.label || "Visitar sitio";
 
   return (
@@ -22,6 +99,7 @@ function ProjectDetails({ item }) {
           {label} <ArrowUpRight size={17} />
         </a>
       )}
+      <ProjectRequest title={item.title} url={url.href} />
     </section>
   );
 }
