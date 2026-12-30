@@ -7,6 +7,9 @@ import Skills from '@/components/landing/Skills';
 import Portfolio from '@/components/landing/Portfolio';
 import Contact from '@/components/landing/Contact';
 import Footer from '@/shared/Footer';
+import { SITE_URL } from "@/config/site";
+
+export const metadata = { alternates: { canonical: SITE_URL } };
 
 
 export default function HomePage() {
