@@ -1,21 +1,28 @@
-import { SITE_URL } from "@/config/site";
+import { TOOLS_LINKS } from "@/config/navigation";
+import { absolute } from "@/lib/seo";
 import { blogPosts } from "@/utils/blog/blogData";
-import { normalizeName } from "@/utils/renderText";
+import { blogPosts as cases } from "@/utils/portafolio/caseStudy";
+import { defaultItems } from "@/utils/portafolio/portfolioBoardData";
+import { normalizeName } from "@/utils/normalizeName";
 
 export default function sitemap() {
-  const pages = ["", "/hacks", "/portafolio", "/herramientas/unir-organizar-pdf"].map((path) => ({
-    url: new URL(path || "/", SITE_URL).toString(),
+  const pages = ["/", "/hacks", "/portafolio", "/caso-estudio", "/aguinaldo"];
+  const entry = (path, image, lastModified) => ({
+    url: absolute(path),
     changeFrequency: path === "/hacks" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.8,
-  }));
+    priority: path === "/" ? 1 : 0.8,
+    ...(image && { images: [absolute(image)] }),
+    ...(lastModified && { lastModified }),
+  });
 
-  const posts = blogPosts.map((post) => ({
-    url: new URL(`/hacks/${normalizeName(post.name)}`, SITE_URL).toString(),
-    lastModified: post.updatedAt,
-    changeFrequency: "monthly",
-    priority: 0.7,
-    images: [new URL(post.image, SITE_URL).toString()],
-  }));
-
-  return [...pages, ...posts];
+  return [
+    ...pages.map(path => entry(path)),
+    ...TOOLS_LINKS.map(tool => entry(tool.href, "/portadas/" + tool.href.split("/").pop())),
+    ...defaultItems.map(item => entry("/portafolio/" + item.slug, item.src)),
+    ...cases.map(post => entry("/caso-estudio/" + normalizeName(post.name), post.image)),
+    ...blogPosts.map(post => {
+      const path = "/hacks/" + normalizeName(post.name);
+      return entry(path, path + "/portada.jpg", post.updatedAt);
+    }),
+  ];
 }
