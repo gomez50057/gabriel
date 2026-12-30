@@ -8,14 +8,7 @@ import Snippet from "@/shared/blogStructure/Snippet";
 import { Fragment } from "react";
 import Image from "next/image";
 
-export const normalizeName = (str) => {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .toLowerCase();
-};
+export { normalizeName } from "./normalizeName";
 
 export const renderTextWithStyles = (text) => {
   // Captura **_texto_**, **texto**, *texto*
