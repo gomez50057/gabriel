@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Mail, Send, X } from "lucide-react";
-import { PROJECT_EMAIL, TELEGRAM_URL } from "@/config/site";
+import { PROJECT_EMAIL, SITE_URL, TELEGRAM_URL } from "@/config/site";
 import styles from "./ImageBoard.module.css";
 
 function ProjectRequest({ title, url }) {
@@ -79,7 +79,7 @@ function ProjectRequest({ title, url }) {
 }
 
 function ProjectDetails({ item }) {
-  const url = new URL("/portafolio", window.location.origin);
+  const url = new URL("/portafolio", SITE_URL);
   url.searchParams.set("proyecto", item.slug);
   const label = item.videoId ? "Ver en YouTube" : item.label || "Visitar sitio";
 
