@@ -1,3 +1,22 @@
+.share {
+  position: relative;
+  display: flex;
+}
+
+.notice:not(:empty) {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: 0;
+  white-space: nowrap;
+  padding: .65rem .9rem;
+  font-size: .85rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--heading);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
 .floating {
   position: fixed;
   bottom: max(1rem, env(safe-area-inset-bottom));

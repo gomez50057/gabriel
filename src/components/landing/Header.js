@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ThemeSwitch from "@/shared/ThemeSwitch";
+import PageShare from "@/shared/PageShare";
 import styles from "@/styles/Header.module.css";
 import { HEADER_LINKS as LINKS } from "@/config/navigation";
 
@@ -203,6 +204,7 @@ export default function Header() {
             </a>
           </div>
 
+          <PageShare />
           <ThemeSwitch className={styles.switch} />
 
           <button

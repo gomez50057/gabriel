@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ThemeSwitch from "@/shared/ThemeSwitch";
+import PageShare from "@/shared/PageShare";
 import styles from "@/styles/shared/Navbar.module.css";
 import { NAVBAR_LINKS as LINKS } from "@/config/navigation";
 
@@ -221,6 +222,7 @@ export default function Navbar() {
             </a>
           </div>
 
+          <PageShare />
           <ThemeSwitch className={styles.switch} />
 
           <button
