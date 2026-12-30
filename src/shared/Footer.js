@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { TELEGRAM_URL } from "@/config/site";
+import { PROJECT_EMAIL, TELEGRAM_URL } from "@/config/site";
 import styles from "@/styles/shared/Footer.module.css";
 
 const imgBasePath = "/img/icons/";
@@ -11,7 +11,7 @@ const SOCIAL_LINKS = [
   { href: "https://github.com/gomez50057", label: "Perfil de GitHub de gomez50057", icon: "github.png", text: "github.com/gomez50057", newTab: true },
 ];
 
-export default function Footer({ email = "gomez50057@gmail.com" }) {
+export default function Footer({ email = PROJECT_EMAIL }) {
   const links = [
     { href: `mailto:${email}`, label: `Enviar correo a ${email}`, icon: "email.png", text: email, newTab: false },
     ...SOCIAL_LINKS,

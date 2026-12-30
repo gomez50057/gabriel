@@ -1,18 +1,19 @@
 import Image from 'next/image';
+import { PROJECT_EMAIL, TELEGRAM_URL } from "@/config/site";
 import styles from '@/styles/Contact.module.css';
 
 const ICON_SIZE = { w: 60, h: 60 };
 
 const LINKS = [
   {
-    href: 'mailto:gomez50057@gmail.com',
-    label: 'Enviar correo a gomez50057@gmail.com',
+    href: `mailto:${PROJECT_EMAIL}`,
+    label: `Enviar correo a ${PROJECT_EMAIL}`,
     text: 'Gmail',
     iconSrc: '/img/icons/email.png',
     newTab: false,
   },
   {
-    href: 'https://t.me/gomez50057',
+    href: TELEGRAM_URL,
     label: 'Abrir Telegram de gomez50057',
     text: 'Telegram',
     iconSrc: '/img/icons/telegram.png',

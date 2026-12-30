@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { PROJECT_EMAIL, TELEGRAM_URL } from "@/config/site";
 import { applyImageWatermark } from "@/lib/watermark/applyImageWatermark";
 import { applyPdfWatermark } from "@/lib/watermark/applyPdfWatermark";
 import { downloadBlob } from "@/lib/watermark/downloadFile";
@@ -276,7 +277,7 @@ export default function WatermarkStudio() {
               <div className={styles.contactAlert}>
                 <span>Para archivos mas grandes, comunicate con Gabriel:</span>
                 <a
-                  href="https://t.me/gomez50057"
+                  href={TELEGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.contactLink}
@@ -284,9 +285,9 @@ export default function WatermarkStudio() {
                   Telegram
                 </a>
                 <a
-                  href="mailto:gomez50057@gmail.com"
-                  aria-label="Enviar correo a gomez50057@gmail.com"
-                  title="gomez50057@gmail.com"
+                  href={`mailto:${PROJECT_EMAIL}`}
+                  aria-label={`Enviar correo a ${PROJECT_EMAIL}`}
+                  title={PROJECT_EMAIL}
                   className={styles.contactIconLink}
                 >
                   <Image src="/img/icons/email.png" alt="" width={18} height={18} sizes="18px" />
