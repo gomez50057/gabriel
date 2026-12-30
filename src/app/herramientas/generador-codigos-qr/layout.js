@@ -1,11 +1,6 @@
-import Navbar from "@/shared/Navbar";
-import Footer from "@/shared/Footer";
+import ToolLayout, { toolMetadata } from "@/shared/ToolLayout";
 
-export const metadata = {
-  title: "Generador de codigos QR",
-  description:
-    "Crea codigos QR estaticos individuales o por lote desde CSV, JSON y Excel directamente en el navegador.",
-};
+export const metadata = toolMetadata("generador-codigos-qr");
 
 export const viewport = {
   themeColor: [
@@ -16,11 +11,5 @@ export const viewport = {
 };
 
 export default function Layout({ children }) {
-  return (
-    <>
-      <Navbar />
-      <main style={{ padding: "5rem 1rem" }}>{children}</main>
-      <Footer />
-    </>
-  );
+  return <ToolLayout metadata={metadata} style={{ padding: "5rem 1rem" }}>{children}</ToolLayout>;
 }

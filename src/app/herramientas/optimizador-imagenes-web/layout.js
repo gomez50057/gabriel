@@ -1,11 +1,6 @@
-import Navbar from "@/shared/Navbar";
-import Footer from "@/shared/Footer";
+import ToolLayout, { toolMetadata } from "@/shared/ToolLayout";
 
-export const metadata = {
-  title: "Optimizador de imágenes web",
-  description:
-    "Convierte imágenes a WebP, ajusta el ancho y la calidad, compara los resultados y descarga tus archivos sin subirlos a un servidor.",
-};
+export const metadata = toolMetadata("optimizador-imagenes-web");
 
 export const viewport = {
   themeColor: [
@@ -16,11 +11,5 @@ export const viewport = {
 };
 
 export default function Layout({ children }) {
-  return (
-    <>
-      <Navbar />
-      <main style={{ padding: "6rem 1rem 2rem" }}>{children}</main>
-      <Footer />
-    </>
-  );
+  return <ToolLayout metadata={metadata} style={{ padding: "6rem 1rem 2rem" }}>{children}</ToolLayout>;
 }

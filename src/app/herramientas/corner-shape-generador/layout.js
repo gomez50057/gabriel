@@ -1,11 +1,6 @@
-import Navbar from "@/shared/Navbar";
-import Footer from '@/shared/Footer';
+import ToolLayout, { toolMetadata } from "@/shared/ToolLayout";
 
-export const metadata = {
-  title: "Generador de css corner-shape",
-  description:
-    "Genera valores de corner-shape a partir de formas predefinidas y valores de border-radius en porcentaje para cada esquina.",
-};
+export const metadata = toolMetadata("corner-shape-generador");
 
 export const viewport = {
   themeColor: [
@@ -17,13 +12,5 @@ export const viewport = {
 };
 
 export default function Layout({ children }) {
-  return (
-    <>
-      <Navbar />
-      <main style={{ padding: "5rem 1rem" }}>
-        {children}
-      </main>
-      <Footer />
-    </>
-  );
+  return <ToolLayout metadata={metadata} style={{ padding: "5rem 1rem" }}>{children}</ToolLayout>;
 }

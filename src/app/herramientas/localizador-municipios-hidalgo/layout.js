@@ -1,11 +1,6 @@
-import Navbar from "@/shared/Navbar";
-import Footer from "@/shared/Footer";
+import ToolLayout, { toolMetadata } from "@/shared/ToolLayout";
 
-export const metadata = {
-  title: "Explora municipios y regiones de Hidalgo",
-  description:
-    "Encuentra municipios por región, macrorregión o microrregión, y consulta sus comunidades indígenas.",
-};
+export const metadata = toolMetadata("localizador-municipios-hidalgo");
 
 export const viewport = {
   themeColor: [
@@ -16,13 +11,5 @@ export const viewport = {
 };
 
 export default function Layout({ children }) {
-  return (
-    <>
-      <Navbar />
-      <main style={{ padding: "5rem 1rem" }}>
-        {children}
-      </main>
-      <Footer />
-    </>
-  );
+  return <ToolLayout metadata={metadata} style={{ padding: "5rem 1rem" }}>{children}</ToolLayout>;
 }

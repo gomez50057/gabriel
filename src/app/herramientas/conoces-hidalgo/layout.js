@@ -1,11 +1,6 @@
-import Navbar from "@/shared/Navbar";
-import Footer from "@/shared/Footer";
+import ToolLayout, { toolMetadata } from "@/shared/ToolLayout";
 
-export const metadata = {
-  title: "¿Conoces Hidalgo? | Minijuegos de municipios",
-  description:
-    "Explora los 84 municipios de Hidalgo mediante minijuegos interactivos sobre geografía, regiones, historia y cultura. Pon a prueba tus conocimientos y descubre la organización territorial del estado.",
-};
+export const metadata = toolMetadata("conoces-hidalgo");
 
 export const viewport = {
   themeColor: [
@@ -16,11 +11,5 @@ export const viewport = {
 };
 
 export default function Layout({ children }) {
-  return (
-    <>
-      <Navbar />
-      <main style={{ paddingTop: "var(--header-h, 72px)" }}>{children}</main>
-      <Footer />
-    </>
-  );
+  return <ToolLayout metadata={metadata} style={{ paddingTop: "var(--header-h, 72px)" }}>{children}</ToolLayout>;
 }
