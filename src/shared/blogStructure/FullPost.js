@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import FeaturedPosts from "./FeaturedPosts";
+import PostShare from "./PostShare";
 import styles from "@/styles/blog/FullPost.module.css";
 import Navbar from "@/shared/Navbar";
 import SafeImage from "@/shared/blogStructure/SafeImage";
@@ -143,7 +144,7 @@ const CarouselArrow = ({ direction }) => (
   </svg>
 );
 
-export default function FullPost({ post, featuredPosts = [] }) {
+export default function FullPost({ post, featuredPosts = [], shareUrl }) {
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const postMedia = useMemo(() => (post ? getPostMedia(post) : []), [post]);
   const highlightedPosts = useMemo(
@@ -259,6 +260,8 @@ export default function FullPost({ post, featuredPosts = [] }) {
           <h1 id="post-title" className={styles.title}>
             {post.name}
           </h1>
+
+          {shareUrl && <PostShare title={post.name} url={shareUrl} />}
 
           <div className={styles.description}>
             <ul className={styles.list}>{renderDescription(post.description, styles)}</ul>

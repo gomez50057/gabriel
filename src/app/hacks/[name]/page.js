@@ -116,7 +116,7 @@ export default async function PostPage({ params }) {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <FullPost post={post} featuredPosts={blogPosts} />
+      <FullPost post={post} featuredPosts={blogPosts} shareUrl={url} />
       <Footer />
     </>
   );

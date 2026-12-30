@@ -1,0 +1,76 @@
+.row, .actions {
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  margin-block: 1.25rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: .875rem;
+}
+
+.actions {
+  gap: .5rem;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: color-mix(in srgb, var(--heading) 60%, var(--muted));
+  cursor: pointer;
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+  transition: transform .2s ease;
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 83%, var(--heading));
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity .18s ease, transform .24s ease;
+}
+
+.button:is(:hover, :focus-visible)::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.button:is(:hover, :focus-visible) svg {
+  transform: scale(1.12);
+}
+
+.button:active svg {
+  transform: scale(.94);
+}
+
+@media (pointer: coarse) {
+  .button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button::before, .button svg {
+    transition: none;
+    transform: none !important;
+  }
+}
