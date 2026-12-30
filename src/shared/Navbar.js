@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import ThemeSwitch from "@/shared/ThemeSwitch";
 import styles from "@/styles/shared/Navbar.module.css";
@@ -23,7 +24,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
 
-  const visibleSections = useRef(new Map());
   const lastScrollY = useRef(0);
 
   // Activar link según sección visible (para anclas tipo /#sobremi)
@@ -33,21 +33,22 @@ export default function Navbar() {
     const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!sections.length) return;
 
+    const visibleSections = new Map();
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            visibleSections.current.set(entry.target.id, {
+            visibleSections.set(entry.target.id, {
               id: entry.target.id,
               ratio: entry.intersectionRatio,
               top: entry.boundingClientRect.top,
             });
           } else {
-            visibleSections.current.delete(entry.target.id);
+            visibleSections.delete(entry.target.id);
           }
         });
 
-        const visible = Array.from(visibleSections.current.values()).sort((a, b) => {
+        const visible = Array.from(visibleSections.values()).sort((a, b) => {
           if (b.ratio !== a.ratio) return b.ratio - a.ratio;
           return Math.abs(a.top) - Math.abs(b.top);
         });
@@ -59,7 +60,7 @@ export default function Navbar() {
 
     sections.forEach((s) => obs.observe(s));
     return () => {
-      visibleSections.current.clear();
+      visibleSections.clear();
       obs.disconnect();
     };
   }, []);
@@ -118,9 +119,9 @@ export default function Navbar() {
           }`}
       >
         <div className={styles.inner}>
-        <a href="#inicio" aria-label="Ir al inicio" className={styles.logoLink}>
-          <img src="/img/logo.svg" alt="Logo Gabriel Gomez" className={styles.logo} />
-        </a>
+        <Link href="/" aria-label="Ir al inicio" className={styles.logoLink}>
+          <Image src="/img/logo.svg" alt="Gabriel Gómez" width={44} height={44} className={styles.logo} />
+        </Link>
 
         <nav className={styles.navDesktop} aria-label="Principal">
           <ul className={styles.links}>
@@ -195,7 +196,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <img
+              <Image
                 src="/img/icons/linkedin.svg"
                 alt=""
                 width="22"
@@ -210,7 +211,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <img
+              <Image
                 src="/img/icons/github.svg"
                 alt=""
                 width="22"
