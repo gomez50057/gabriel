@@ -16,6 +16,7 @@
 
 # local agents
 /.agents/
+/AGENTS.md
 
 # next.js
 /.next/
