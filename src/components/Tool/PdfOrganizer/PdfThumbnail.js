@@ -1,48 +1,73 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import { openReader } from "@/lib/pdf/pdfReader";
 import styles from "./PdfOrganizer.module.css";
 
-export default function PdfThumbnail({ pdf, pageNumber, rotation }) {
-  const containerRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+// Las miniaturas visibles del mismo archivo comparten un único lector.
+const readers = new WeakMap();
+
+function Preview({ file, pageNumber, rotation, width = 220 }) {
+  const [pdf, setPdf] = useState(null);
 
   useEffect(() => {
-    const element = containerRef.current;
-    if (!element) return undefined;
+    let reader = readers.get(file);
+    if (!reader) {
+      reader = { task: openReader(file), users: 0 };
+      readers.set(file, reader);
+    }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "300px" }
+    reader.users++;
+    let active = true;
+    reader.task.promise.then(
+      (document) => { if (active) setPdf(document); },
+      () => { if (active) setPdf(false); }
     );
 
-    observer.observe(element);
+    return () => {
+      active = false;
+      if (--reader.users === 0) {
+        readers.delete(file);
+        reader.task.destroy();
+      }
+    };
+  }, [file]);
+
+  if (!pdf) return pdf === false ? "Sin vista previa" : "Cargando…";
+  return (
+    <Page
+      pdf={pdf}
+      pageNumber={pageNumber}
+      width={width}
+      rotate={rotation}
+      devicePixelRatio={1}
+      renderAnnotationLayer={false}
+      renderTextLayer={false}
+      loading="Cargando…"
+      error="Sin vista previa"
+    />
+  );
+}
+
+export default memo(function PdfThumbnail(props) {
+  const containerRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "300px" }
+    );
+    observer.observe(containerRef.current);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={containerRef} className={styles.thumbnail} aria-hidden="true">
-      {isVisible && pdf ? (
-        <Page
-          pdf={pdf}
-          pageNumber={pageNumber}
-          width={220}
-          rotate={rotation}
-          devicePixelRatio={1}
-          renderAnnotationLayer={false}
-          renderTextLayer={false}
-          loading={<span className={styles.thumbnailPlaceholder}>Cargando…</span>}
-          error={<span className={styles.thumbnailPlaceholder}>Sin vista previa</span>}
-        />
-      ) : (
-        <span className={styles.thumbnailPlaceholder}>Cargando…</span>
-      )}
+    <div ref={containerRef} className={props.width ? styles.enlarged : styles.thumbnail} aria-hidden="true">
+      {visible && (props.file ? <Preview {...props} /> : (
+        <div className={styles.blank} style={{ aspectRatio: props.ratio }} />
+      ))}
     </div>
   );
-}
+});
