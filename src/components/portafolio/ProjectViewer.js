@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Mail, Send, X } from "lucide-react";
 import { PROJECT_EMAIL, SITE_URL, TELEGRAM_URL } from "@/config/site";
 import WhatsAppShare from "@/shared/WhatsAppShare";
+import PageShare from "@/shared/PageShare";
 import styles from "./ImageBoard.module.css";
 
 function ProjectRequest({ title, url }) {
@@ -159,6 +160,7 @@ export default function ProjectViewer({ items, currentId, onChange }) {
             <h2 id="project-title">{item.title}</h2>
             <span>{item.kind === "case" ? "Caso de estudio · " : ""}{item.group}</span>
           </div>
+          <PageShare title={item.title} path={"/portafolio/" + item.slug} />
           <button type="button" title="Cerrar" aria-label="Cerrar" onClick={() => onChange(null)}><X /></button>
         </header>
         <div className={styles.viewerBody} key={item.id}>

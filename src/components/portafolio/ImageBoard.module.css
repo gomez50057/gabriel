@@ -280,6 +280,11 @@
   padding: .85rem 1.2rem;
 }
 
+.viewerHeader > div:first-child {
+  margin-right: auto;
+  min-width: 0;
+}
+
 .viewerHeader h2 {
   font-size: 1.12rem;
   line-height: 1.25;
