@@ -185,7 +185,7 @@ export default function ProjectViewer({ items, currentId, onChange }) {
                 allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin" />
             ) : (
-              <Image src={item.fullSrc || item.src} alt={item.title} unoptimized fill draggable={false} />
+              <Image src={item.fullSrc || item.src} alt={item.title} unoptimized fill loading="eager" draggable={false} />
             )}
             {linkedImage && (
               <span className={styles.imageHint} aria-hidden="true">
