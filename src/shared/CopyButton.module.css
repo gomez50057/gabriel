@@ -5,13 +5,16 @@
 
 .notice {
   position: fixed;
+  --notice-width: min(24rem, 88vw);
+  --edge: calc(var(--notice-width) / 2 + 8px);
+  left: clamp(var(--edge), var(--copy-anchor), calc(100% - var(--edge)));
   z-index: 9999;
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) auto auto;
   align-items: center;
   gap: 0.55rem;
   min-width: min(19rem, 82vw);
-  max-width: min(24rem, 88vw);
+  max-width: var(--notice-width);
   padding: 0.7rem 0.75rem 0.8rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./CopyButton.module.css";
 
@@ -61,7 +61,7 @@ export default function CopyButton({
     }, CLOSE_MS);
   };
 
-  const getNoticePosition = () => {
+  const getNoticePosition = useCallback(() => {
     const rect = buttonRef.current?.getBoundingClientRect();
 
     if (!rect) return null;
@@ -70,7 +70,7 @@ export default function CopyButton({
       left: rect.left + rect.width / 2,
       top: placement === "bottom" ? rect.bottom + 10 : rect.top - 10,
     };
-  };
+  }, [placement]);
 
   const showNotice = (type) => {
     const startedAt = Date.now();
@@ -109,7 +109,7 @@ export default function CopyButton({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [notice, placement]);
+  }, [notice, getNoticePosition]);
 
   const handleCopy = async () => {
     try {
@@ -135,7 +135,7 @@ export default function CopyButton({
       aria-live="polite"
       style={{
         "--copy-toast-duration": `${durationMs}ms`,
-        left: `${noticePosition.left}px`,
+        "--copy-anchor": `${noticePosition.left}px`,
         top: `${noticePosition.top}px`,
       }}
     >
