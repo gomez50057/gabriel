@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Mail, Send, X } from "lucide-react";
 import { PROJECT_EMAIL, SITE_URL, TELEGRAM_URL } from "@/config/site";
+import WhatsAppShare from "@/shared/WhatsAppShare";
 import styles from "./ImageBoard.module.css";
 
 function ProjectRequest({ title, url }) {
@@ -37,11 +38,12 @@ function ProjectRequest({ title, url }) {
 
   return (
     <div className={styles.request} ref={request}>
-      <div className={styles.contact}>
+      <div className={styles.requestActions}>
         <button type="button" className={styles.requestToggle} aria-expanded={expanded}
           aria-controls="project-request" onClick={() => setExpanded(!expanded)}>
           Solicitar un proyecto similar <ChevronDown size={17} />
         </button>
+        <WhatsAppShare className={styles.whatsapp} title={title} url={url} />
         <button type="button" title="Copiar enlace del proyecto" aria-label="Copiar enlace del proyecto" onClick={copyLink}>
           {share === "copied" ? <Check size={19} /> : <Link2 size={19} />}
         </button>

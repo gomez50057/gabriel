@@ -56,14 +56,14 @@
   color: var(--muted);
 }
 
-.toolbar .reset, .viewer button {
+.toolbar .reset, .viewer button, .viewer .whatsapp {
   border: 1px solid var(--border-mid);
   border-radius: 8px;
   background: var(--surface);
   min-height: 44px;
 }
 
-.reset, .viewer button, .external, .expand, .grip, .resize {
+.reset, .viewer button, .viewer .whatsapp, .external, .expand, .grip, .resize {
   display: grid;
   place-items: center;
   width: 44px;
@@ -233,7 +233,7 @@
   pointer-events: none;
 }
 
-.wrap .reset:hover, .tile .grip:hover, .tile .external:hover, .open:hover .expand, .viewer button:hover {
+.wrap .reset:hover, .tile .grip:hover, .tile .external:hover, .open:hover .expand, .viewer button:hover, .viewer .whatsapp:hover {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -373,14 +373,14 @@
   scroll-margin-top: 1rem;
 }
 
-.contact {
+.requestActions, .contact {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: .5rem;
   margin-top: .85rem;
 }
 
-.contact .requestToggle, .contact a {
+.requestActions .requestToggle, .contact a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -456,7 +456,7 @@
   border-color: var(--accent);
 }
 
-.contact a[href]:hover, .contact .requestToggle:hover {
+.contact a[href]:hover, .requestActions .requestToggle:hover {
   background: color-mix(in srgb, var(--accent) 90%, white);
 }
 
@@ -590,7 +590,7 @@
 }
 
 @media (max-width: 365px) {
-  .contact .requestToggle {
+  .requestActions .requestToggle {
     font-size: .78rem;
     padding-inline: .2rem;
     gap: .25rem;
