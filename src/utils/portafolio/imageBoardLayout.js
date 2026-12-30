@@ -1,71 +1,72 @@
-export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+export function boardSize(width) {
+  if (width >= 1320) return { key: "lg", columns: 4 };
+  if (width >= 870) return { key: "md", columns: 3 };
+  if (width >= 540) return { key: "sm", columns: 2 };
+  return { key: "xs", columns: 1 };
+}
 
-const rectsOverlap = (a, b) =>
-  !(
-    a.x + a.w <= b.x ||
-    a.x >= b.x + b.w ||
-    a.y + a.h <= b.y ||
-    a.y >= b.y + b.h
-  );  
+export function readingOrder(layout) {
+  return [...layout].sort((a, b) => a.y - b.y || a.x - b.x);
+}
 
-const findFirstFreeSpot = (layout, colsCount, w, h) => {
-  const maxY = layout.reduce((m, it) => Math.max(m, it.y + it.h), 0);
-
-  for (let y = 0; y <= maxY + 50; y += 1) {
-    for (let x = 0; x <= colsCount - w; x += 1) {
-      const candidate = { x, y, w, h };
-      const collides = layout.some((it) => rectsOverlap(candidate, it));
-      if (!collides) return { x, y };
+// Cada tarjeta ocupa una o más columnas. Buscar primero el hueco más alto
+// mantiene el mosaico compacto incluso cuando cambia el tamaño de una pieza.
+export function packTiles(slots, columns) {
+  const occupied = [];
+  return slots.map(slot => {
+    const w = Math.min(columns, Math.max(1, slot.w));
+    const mask = (1 << w) - 1;
+    for (let y = 0; ; y++) {
+      for (let x = 0; x <= columns - w; x++) {
+        const cells = mask << x;
+        if (occupied.slice(y, y + slot.h).some(row => row & cells)) continue;
+        for (let line = y; line < y + slot.h; line++) occupied[line] = (occupied[line] || 0) | cells;
+        return { ...slot, x, y, w, moved: false };
+      }
     }
+  });
+}
+
+export function boardLayout(items, saved, columns) {
+  const defaults = new Map(items.map(item => [item.id, {
+    i: item.id, minW: 1, maxW: columns, minH: 3, maxH: 10,
+    w: item.wide && columns >= 3 ? 2 : 1,
+    h: item.wide && columns < 3 ? 4 : item.rows || 5,
+  }]));
+  const slots = [];
+  for (const slot of Array.isArray(saved) ? saved : []) {
+    const base = defaults.get(slot.i);
+    if (!base) continue;
+    if (Number.isInteger(slot.w) && Number.isInteger(slot.h)) {
+      base.w = Math.min(columns, Math.max(1, slot.w));
+      base.h = Math.min(10, Math.max(3, slot.h));
+    }
+    slots.push(base);
+    defaults.delete(slot.i);
   }
+  return packTiles([...slots, ...defaults.values()], columns);
+}
 
-  return { x: 0, y: maxY + 1 };
-};
+export function mosaicCompactor(original) {
+  const ordered = readingOrder(original);
+  return {
+    type: "vertical",
+    allowOverlap: true,
+    compact(layout, columns) {
+      const dragging = layout.find(slot => slot.moved);
+      if (!dragging) return packTiles(layout, columns);
 
-export const mergeSavedIntoDefaults = (savedItems, defaults) => {
-  const map = new Map((Array.isArray(savedItems) ? savedItems : []).map((it) => [it.id, it]));
-  return defaults.map((d) => {
-    const s = map.get(d.id);
-    if (!s) return d;
-    // default manda (title/group/kind correctos)
-    return { ...s, ...d };
-  });
-};
-
-export const ensureLayoutsForItems = (items, layouts, colsMap) => {
-  const nextLayouts = { ...layouts };
-
-  Object.keys(colsMap).forEach((bp) => {
-    const colCount = colsMap[bp];
-    const arr = Array.isArray(nextLayouts[bp]) ? [...nextLayouts[bp]] : [];
-    const existing = new Set(arr.map((l) => l.i));
-
-    items.forEach((it) => {
-      if (existing.has(it.id)) return;
-
-      const w = clamp(Math.round(colCount / 3), 2, colCount);
-      const h = 5;
-
-      const pos = findFirstFreeSpot(arr, colCount, w, h);
-      arr.push({ i: it.id, x: pos.x, y: pos.y, w, h });
-      existing.add(it.id);
-    });
-
-    nextLayouts[bp] = arr;
-  });
-
-  const validIds = new Set(items.map((it) => it.id));
-  Object.keys(colsMap).forEach((bp) => {
-    nextLayouts[bp] = (nextLayouts[bp] || []).filter((l) => validIds.has(l.i));
-  });
-
-  return nextLayouts;
-};
-
-export const pickViewLayouts = (layouts, colsMap, visibleIds) => {
-  const out = {};
-  for (const bp of Object.keys(colsMap)) {
-    out[bp] = (layouts[bp] || []).filter((l) => visibleIds.has(l.i));
-  }
-  return out;
-};
+      // Usar la posición de inicio como referencia para que el destino no salte
+      // de una tarjeta a otra a medida que las demás se reacomodan.
+      const origin = ordered.find(slot => slot.i === dragging.i);
+      const x = dragging.x > origin.x ? dragging.x + dragging.w - 1 : dragging.x;
+      const y = dragging.y > origin.y ? dragging.y + Math.floor(dragging.h / 2) : dragging.y;
+      const target = ordered.findIndex(slot =>
+        x >= slot.x && x < slot.x + slot.w && y >= slot.y && y < slot.y + slot.h
+      );
+      const next = ordered.filter(slot => slot.i !== dragging.i);
+      next.splice(target < 0 ? next.length : target, 0, dragging);
+      return packTiles(next, columns);
+    },
+  };
+}

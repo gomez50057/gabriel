@@ -1,288 +1,204 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { Responsive, WidthProvider } from "react-grid-layout/legacy";
-import styles from "./ImageBoard.module.css";
-import { defaultItems, defaultLayouts } from "@/utils/portafolio/portfolioBoardData";
+import GridLayout, { useContainerWidth } from "react-grid-layout";
+import { ArrowUpRight, Expand, GripVertical, MoveDiagonal2, Play, RotateCcw } from "lucide-react";
+import { defaultItems } from "@/utils/portafolio/portfolioBoardData";
 import { clearBoardState, loadBoardState, saveBoardState } from "@/utils/portafolio/imageBoardStorage";
-import { ensureLayoutsForItems, mergeSavedIntoDefaults, pickViewLayouts } from "@/utils/portafolio/imageBoardLayout";
+import { boardLayout, boardSize, mosaicCompactor, readingOrder } from "@/utils/portafolio/imageBoardLayout";
+import ProjectViewer from "./ProjectViewer";
+import styles from "./ImageBoard.module.css";
 
-const ResponsiveGridLayout = WidthProvider(Responsive);
+const STORAGE_KEY = "image-board-v4";
+const LEGACY_KEYS = ["image-board-v3", "image-board-v2", "image-board-v1"];
+const groups = ["all", ...new Set(defaultItems.map(item => item.group).sort((a, b) => a.localeCompare(b, "es")))];
+const shortLabels = { "Modelado 3D": "3D", "Diseño (Video)": "Video", "Diseño Gráfico": "Gráfico", "Diseño Web": "Web" };
+const projects = new Map(defaultItems.map(item => [item.id, item]));
+const counts = groups.map(value => value === "all" ? defaultItems.length : defaultItems.filter(item => item.group === value).length);
 
-const STORAGE_KEY = "image-board-v2";
-const LEGACY_KEYS = ["image-board-v1"];
+function restoreBoards() {
+  const saved = loadBoardState(STORAGE_KEY);
+  if (saved?.boards) return saved.boards;
 
-const breakpoints = { lg: 1200, md: 996, sm: 768, xs: 480 };
-const cols = { lg: 12, md: 10, sm: 6, xs: 4 };
+  // Mantener el orden de los tableros anteriores, cuyas columnas eran distintas.
+  const legacy = loadBoardState(LEGACY_KEYS[0], LEGACY_KEYS.slice(1));
+  const boards = {};
+  if (legacy?.boards) {
+    for (const [key, slots] of Object.entries(legacy.boards)) {
+      if (!Array.isArray(slots)) continue;
+      boards[key] = readingOrder(slots).map(({ i, w, h }) =>
+        w === 3 && h === 5 ? { i } : { i, w: Math.round(w / 3), h }
+      );
+    }
+    return boards;
+  }
+  for (const [key, columns] of Object.entries({ lg: 4, md: 3, sm: 2, xs: 1 })) {
+    if (!Array.isArray(legacy?.layouts?.[key])) continue;
+    const sorted = readingOrder(legacy.layouts[key]).map(slot => projects.get(slot.i)).filter(Boolean);
+    boards[`all:${key}`] = boardLayout(sorted, null, columns).map(({ i, w, h }) => ({ i, w, h }));
+  }
+  return boards;
+}
 
-const ROW_HEIGHT = 60;
-const GAP = 12;
-const CONTAINER_PADDING = 12;
-
-function EyeIcon({ size = 18 }) {
+function ResizeHandle(axis, ref) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M2.2 12s3.6-7 9.8-7 9.8 7 9.8 7-3.6 7-9.8 7-9.8-7-9.8-7Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-    </svg>
+    <span ref={ref} className={`react-resizable-handle react-resizable-handle-${axis} ${styles.resize}`}
+      title="Cambiar tamaño" aria-hidden="true">
+      <MoveDiagonal2 size={17} />
+    </span>
+  );
+}
+
+function ProjectTile({ item, open, move }) {
+  const video = Boolean(item.videoId);
+  const label = item.label || (video ? "Ver video" : "Visitar sitio");
+  return (
+    <>
+      <button type="button" className={styles.open} onClick={open} aria-label={`Ver proyecto: ${item.title}`}
+        aria-haspopup="dialog">
+        <span className={styles.media} data-fit={item.fit || (item.group === "CNC" ? "contain" : "cover")}>
+          <Image src={item.src} alt="" fill draggable={false}
+            sizes={item.wide ? "(max-width: 575px) 100vw, 65vw" : "(max-width: 575px) 100vw, (max-width: 930px) 50vw, 33vw"} />
+          {!item.href && <span className={styles.expand}><Expand size={17} /></span>}
+        </span>
+        <span className={styles.caption}>
+          <strong>{item.title}</strong>
+          <span>{item.kind === "case" ? "Caso de estudio · " : ""}{item.group}{item.tools.includes("SOLIDWORKS") && " · SOLIDWORKS"}</span>
+        </span>
+      </button>
+      <button type="button" className={styles.grip} aria-label={`Mover ${item.title}`}
+        title="Arrastrar o mover con las flechas" onKeyDown={event => {
+          const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+          if (step) {
+            event.preventDefault();
+            move(step);
+          }
+        }}>
+        <GripVertical size={19} />
+      </button>
+      {video ? (
+        <button type="button" className={styles.external} onClick={open} aria-label={`Ver video: ${item.title}`} title={label}>
+          <Play size={17} />
+        </button>
+      ) : item.href && (
+        <a className={styles.external} href={item.href} target="_blank" rel="noopener noreferrer"
+          aria-label={`${label}: ${item.title}`} title={label}>
+          <ArrowUpRight size={20} />
+        </a>
+      )}
+    </>
   );
 }
 
 export default function ImageBoard() {
-  const [items, setItems] = useState(defaultItems);
-  const [layouts, setLayouts] = useState(() =>
-    ensureLayoutsForItems(defaultItems, defaultLayouts, cols)
-  );
-
-  const [groupFilter, setGroupFilter] = useState("all");
-  const [viewer, setViewer] = useState(null);
-
-  // Refs para evitar closures viejas al guardar
-  const itemsRef = useRef(items);
-  const layoutsRef = useRef(layouts);
-  useEffect(() => void (itemsRef.current = items), [items]);
-  useEffect(() => void (layoutsRef.current = layouts), [layouts]);
-
-  // Throttle simple de guardado
-  const saveTimerRef = useRef(null);
-  const scheduleSave = useCallback((patch = {}) => {
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-
-    saveTimerRef.current = setTimeout(() => {
-      const next = { items: itemsRef.current, layouts: layoutsRef.current, ...patch };
-      saveBoardState(STORAGE_KEY, next);
-    }, 250);
-  }, []);
+  const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
+  const [boards, setBoards] = useState({});
+  const [group, setGroup] = useState("all");
+  const [viewerId, setViewerId] = useState(null);
+  const { key, columns } = boardSize(width);
+  const boardKey = `${group}:${key}`;
+  const gap = columns === 1 ? 14 : 18;
+  const cardWidth = (width - gap * (columns - 1)) / columns;
+  const rowHeight = Math.round((Math.min(cardWidth * .83, 350) + 75 - gap * 4) / 5);
 
   useEffect(() => {
-    // cleanup
-    return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    };
-  }, []);
-
-  // Carga estado (1 sola vez)
-  useEffect(() => {
-    const saved = loadBoardState(STORAGE_KEY, LEGACY_KEYS);
-
-    const mergedItems = mergeSavedIntoDefaults(saved?.items, defaultItems);
-    const baseLayouts = saved?.layouts || defaultLayouts;
-    const fixedLayouts = ensureLayoutsForItems(mergedItems, baseLayouts, cols);
-
-    setItems(mergedItems);
-    setLayouts(fixedLayouts);
-
-    // normaliza y persiste
-    itemsRef.current = mergedItems;
-    layoutsRef.current = fixedLayouts;
-    saveBoardState(STORAGE_KEY, { items: mergedItems, layouts: fixedLayouts });
-  }, []);
-
-  const groups = useMemo(() => {
-    const set = new Set(items.map((it) => it.group || "Sin grupo"));
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [items]);
-
-  const visibleItems = useMemo(() => {
-    if (groupFilter === "all") return items;
-    return items.filter((it) => (it.group || "Sin grupo") === groupFilter);
-  }, [items, groupFilter]);
-
-  const visibleIds = useMemo(() => new Set(visibleItems.map((it) => it.id)), [visibleItems]);
-
-  const viewLayouts = useMemo(() => {
-    if (groupFilter === "all") return layouts;
-    return pickViewLayouts(layouts, cols, visibleIds);
-  }, [layouts, groupFilter, visibleIds]);
-
-  const isFiltered = groupFilter !== "all";
-
-  const onLayoutChangeSafe = useCallback(
-    (_current, allLayouts) => {
-      if (isFiltered) return;
-
-      const fixed = ensureLayoutsForItems(itemsRef.current, allLayouts, cols);
-      setLayouts(fixed);
-      layoutsRef.current = fixed;
-      scheduleSave({ layouts: fixed });
-    },
-    [isFiltered, scheduleSave]
-  );
-
-  const closeViewer = useCallback(() => setViewer(null), []);
-
-  useEffect(() => {
-    if (!viewer) return;
-
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") closeViewer();
-    };
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [viewer, closeViewer]);
-
-  const handleView = useCallback((it) => {
-    const kind = it.kind || (it.href ? "link" : "image");
-
-    if (kind === "link") {
-      if (it.href) window.open(it.href, "_blank", "noopener,noreferrer");
-      return;
+    setBoards(restoreBoards());
+    function syncProject() {
+      const slug = new URLSearchParams(window.location.search).get("proyecto");
+      const project = defaultItems.find(item => item.slug === slug);
+      if (project) setGroup("all");
+      setViewerId(project?.id || null);
     }
-
-    setViewer({
-      src: it.fullSrc || it.src,
-      title: it.title || "Imagen",
-      group: it.group || "Sin grupo",
-    });
+    syncProject();
+    window.addEventListener("popstate", syncProject);
+    return () => window.removeEventListener("popstate", syncProject);
   }, []);
 
-  const resetAll = useCallback(() => {
+  const visible = useMemo(() => {
+    const items = defaultItems.filter(item => group === "all" || item.group === group);
+    return boardLayout(items, boards[boardKey], columns);
+  }, [boards, boardKey, columns, group]);
+  const compactor = useMemo(() => mosaicCompactor(visible), [visible]);
+  const ordered = readingOrder(visible);
+  const items = ordered.map(slot => projects.get(slot.i));
+
+  function save(next) {
+    const updated = { ...boards, [boardKey]: next.map(({ i, w, h }) => ({ i, w, h })) };
+    setBoards(updated);
+    saveBoardState(STORAGE_KEY, { boards: updated });
+  }
+
+  function swap(index, other) {
+    if (!ordered[other]) return;
+    const next = [...ordered];
+    [next[index], next[other]] = [next[other], next[index]];
+    save(next);
+  }
+
+  function showProject(id) {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("proyecto", projects.get(id).slug);
+    else url.searchParams.delete("proyecto");
+
+    if (!viewerId && id) window.history.pushState({ portfolio: true }, "", url);
+    else if (!id && window.history.state?.portfolio) {
+      window.history.back();
+      return;
+    } else window.history.replaceState({ portfolio: Boolean(window.history.state?.portfolio) }, "", url);
+    setViewerId(id);
+  }
+
+  function reset() {
+    if (!window.confirm("¿Restablecer el orden y el tamaño de todos los proyectos en este navegador?")) return;
     clearBoardState(STORAGE_KEY, LEGACY_KEYS);
-
-    setGroupFilter("all");
-
-    const fixedLayouts = ensureLayoutsForItems(defaultItems, defaultLayouts, cols);
-    setItems(defaultItems);
-    setLayouts(fixedLayouts);
-
-    itemsRef.current = defaultItems;
-    layoutsRef.current = fixedLayouts;
-    saveBoardState(STORAGE_KEY, { items: defaultItems, layouts: fixedLayouts });
-  }, []);
+    setBoards({});
+    setGroup("all");
+  }
 
   return (
-    <section className={styles.wrap}>
+    <section className={styles.wrap} aria-labelledby="portfolio-title">
       <header className={styles.toolbar}>
-        <div className={styles.toolbarLeft}>
-          <h2 className={styles.title}>Tablero de Imágenes</h2>
-          <p className={styles.subtitle}>Arrastra y redimensiona directamente.</p>
+        <div className={styles.heading}>
+          <h1 id="portfolio-title">Portafolio</h1>
+          <span role="status">{items.length} {items.length === 1 ? "proyecto" : "proyectos"}</span>
         </div>
-
-        <div className={styles.toolbarRight}>
-          <label className={styles.filterLabel}>
-            <span className={styles.filterText}>Grupo</span>
-            <select
-              className={styles.select}
-              value={groupFilter}
-              onChange={(e) => setGroupFilter(e.target.value)}
-            >
-              <option value="all">Todos</option>
-              {groups.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button className={styles.btnDanger} onClick={resetAll}>
-            Reset
-          </button>
-        </div>
+        <button className={styles.reset} type="button" onClick={reset} title="Restablecer distribución"
+          aria-label="Restablecer distribución"><RotateCcw size={18} /></button>
       </header>
 
-      <div className={styles.board}>
-        <ResponsiveGridLayout
-          layouts={viewLayouts}
-          breakpoints={breakpoints}
-          cols={cols}
-          rowHeight={ROW_HEIGHT}
-          margin={[GAP, GAP]}
-          containerPadding={[CONTAINER_PADDING, CONTAINER_PADDING]}
-          isDraggable={!isFiltered}
-          isResizable={!isFiltered}
-          preventCollision={false}
-          compactType={isFiltered ? null : "vertical"}
-          onLayoutChange={onLayoutChangeSafe}
-          draggableCancel=".noDrag"
-        >
-          {visibleItems.map((it) => (
-            <div key={it.id} className={styles.tile}>
-              <div className={styles.tileInner}>
-                <Image
-                  src={it.src}
-                  alt={it.title || "Imagen"}
-                  fill
-                  sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 33vw"
-                  className={styles.img}
-                  draggable={false}
-                />
-
-                <div className={styles.hoverOverlay}>
-                  <div className={styles.hoverCenter}>
-                    <div className={styles.hoverTitle}>{it.title || "Sin título"}</div>
-                    <div className={styles.hoverGroup}>{it.group || "Sin grupo"}</div>
-
-                    <button
-                      type="button"
-                      className={`${styles.eyeBtn} noDrag`}
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={() => handleView(it)}
-                      title={it.kind === "link" ? "Abrir enlace" : "Ver imagen"}
-                      aria-label={it.kind === "link" ? "Abrir enlace" : "Ver imagen"}
-                    >
-                      <EyeIcon />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </ResponsiveGridLayout>
+      <div className={styles.filters} role="group" aria-label="Filtrar por categoría">
+        {groups.map((value, index) => (
+          <button type="button" key={value} aria-pressed={group === value}
+            onClick={() => setGroup(value)}>
+            {shortLabels[value] ? (
+              <>
+                <span className={styles.longLabel}>{value}</span>
+                <span className={styles.shortLabel}>{shortLabels[value]}</span>
+              </>
+            ) : value === "all" ? "Todos" : value}
+            <span className={styles.count}>{counts[index]}</span>
+          </button>
+        ))}
       </div>
 
-      {viewer && (
-        <div className={styles.modalBackdrop} onMouseDown={closeViewer}>
-          <div
-            className={styles.modal}
-            role="dialog"
-            aria-modal="true"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className={styles.modalClose}
-              onClick={closeViewer}
-              aria-label="Cerrar"
-              title="Cerrar"
-            >
-              ×
-            </button>
+      <div ref={containerRef} className={styles.board}>
+        {mounted && (
+          <GridLayout key={boardKey} width={width} layout={visible} compactor={compactor}
+            gridConfig={{ cols: columns, rowHeight, margin: [gap, gap], containerPadding: [0, 0] }}
+            dragConfig={{ handle: `.${styles.grip}`, threshold: 4, bounded: true }}
+            resizeConfig={{ handleComponent: ResizeHandle }}
+            onDragStop={save} onResizeStop={save}>
+            {items.map((item, index) => (
+              <div key={item.id} className={styles.tile}>
+                <ProjectTile item={item} open={() => showProject(item.id)} move={step => swap(index, index + step)} />
+              </div>
+            ))}
+          </GridLayout>
+        )}
+      </div>
 
-            <div className={styles.modalHeader}>
-              <div className={styles.modalTitle}>{viewer.title}</div>
-              <div className={styles.modalGroup}>{viewer.group}</div>
-            </div>
-
-            <div className={styles.modalImageWrap}>
-              <Image
-                src={viewer.src}
-                alt={viewer.title}
-                fill
-                sizes="94vw"
-                className={styles.modalImg}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {viewerId && <ProjectViewer items={items} currentId={viewerId} onChange={showProject} />}
     </section>
   );
 }
