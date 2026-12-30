@@ -8,6 +8,7 @@ import { defaultItems } from "@/utils/portafolio/portfolioBoardData";
 import { clearBoardState, loadBoardState, saveBoardState } from "@/utils/portafolio/imageBoardStorage";
 import { boardLayout, boardSize, mosaicCompactor, readingOrder } from "@/utils/portafolio/imageBoardLayout";
 import ProjectViewer from "./ProjectViewer";
+import { SITE_URL } from "@/config/site";
 import styles from "./ImageBoard.module.css";
 
 const STORAGE_KEY = "image-board-v4";
@@ -124,6 +125,15 @@ export default function ImageBoard({ initialProject = null }) {
     window.addEventListener("popstate", syncProject);
     return () => window.removeEventListener("popstate", syncProject);
   }, []);
+
+  // El visor cambia de ficha con History API para mantener filtros, posición y orden.
+  useEffect(() => {
+    const item = projects.get(viewerId);
+    const title = item ? item.title + " | " + item.group : "Portafolio de proyectos";
+    document.title = title + " | Gabriel Gómez";
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(item ? "/portafolio/" + item.slug : "/portafolio", SITE_URL).href;
+  }, [viewerId]);
 
   const visible = useMemo(() => {
     const items = defaultItems.filter(item => group === "all" || item.group === group);
