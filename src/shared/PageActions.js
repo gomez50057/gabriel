@@ -33,6 +33,9 @@ export default function PageActions() {
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("beforeinstallprompt", offer);
     window.addEventListener("appinstalled", clear);
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(error => console.error("Registro de la PWA:", error));
+    }
     return () => {
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("beforeinstallprompt", offer);
