@@ -81,8 +81,7 @@ function ProjectRequest({ title, url }) {
 }
 
 function ProjectDetails({ item, label }) {
-  const url = new URL("/portafolio", SITE_URL);
-  url.searchParams.set("proyecto", item.slug);
+  const url = new URL("/portafolio/" + item.slug, SITE_URL);
 
   return (
     <section className={styles.details} aria-label="Ficha del proyecto">

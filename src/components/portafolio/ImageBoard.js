@@ -55,7 +55,11 @@ function ProjectTile({ item, open, move }) {
   const label = item.label || (video ? "Ver video" : "Visitar sitio");
   return (
     <>
-      <button type="button" className={styles.open} onClick={open} aria-label={`Ver proyecto: ${item.title}`}
+      <a href={`/portafolio/${item.slug}`} className={styles.open} draggable={false} onClick={event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open();
+      }} aria-label={`Ver proyecto: ${item.title}`}
         aria-haspopup="dialog">
         <span className={styles.media} data-fit={item.fit || (item.group === "CNC" ? "contain" : "cover")}>
           <Image src={item.src} alt="" fill draggable={false}
@@ -66,7 +70,7 @@ function ProjectTile({ item, open, move }) {
           <strong>{item.title}</strong>
           <span>{item.kind === "case" ? "Caso de estudio · " : ""}{item.group}{item.tools.includes("SOLIDWORKS") && " · SOLIDWORKS"}</span>
         </span>
-      </button>
+      </a>
       <button type="button" className={styles.grip} aria-label={`Mover ${item.title}`}
         title="Arrastrar o mover con las flechas" onKeyDown={event => {
           const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
@@ -91,11 +95,11 @@ function ProjectTile({ item, open, move }) {
   );
 }
 
-export default function ImageBoard() {
+export default function ImageBoard({ initialProject = null }) {
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true });
   const [boards, setBoards] = useState({});
   const [group, setGroup] = useState("all");
-  const [viewerId, setViewerId] = useState(null);
+  const [viewerId, setViewerId] = useState(initialProject);
   const { key, columns } = boardSize(width);
   const boardKey = `${group}:${key}`;
   const gap = columns === 1 ? 14 : 18;
@@ -105,8 +109,14 @@ export default function ImageBoard() {
   useEffect(() => {
     setBoards(restoreBoards());
     function syncProject() {
-      const slug = new URLSearchParams(window.location.search).get("proyecto");
+      const url = new URL(window.location.href);
+      const slug = url.pathname.split("/")[2] || url.searchParams.get("proyecto");
       const project = defaultItems.find(item => item.slug === slug);
+      if (project && url.searchParams.has("proyecto")) {
+        url.pathname = "/portafolio/" + project.slug;
+        url.searchParams.delete("proyecto");
+        window.history.replaceState(null, "", url);
+      }
       if (project) setGroup("all");
       setViewerId(project?.id || null);
     }
@@ -138,8 +148,8 @@ export default function ImageBoard() {
 
   function showProject(id) {
     const url = new URL(window.location.href);
-    if (id) url.searchParams.set("proyecto", projects.get(id).slug);
-    else url.searchParams.delete("proyecto");
+    url.pathname = id ? "/portafolio/" + projects.get(id).slug : "/portafolio";
+    url.searchParams.delete("proyecto");
 
     if (!viewerId && id) window.history.pushState({ portfolio: true }, "", url);
     else if (!id && window.history.state?.portfolio) {
