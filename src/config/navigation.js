@@ -43,6 +43,12 @@ export const TOOLS_LINKS = [
     description: "Convierte imágenes a WebP, ajusta el ancho y la calidad, compara los resultados y descarga tus archivos sin subirlos a un servidor.",
   },
   {
+    href: "/herramientas/generador-firmas-correo",
+    label: "Generador de firmas de correo",
+    title: "Generador de firmas para correo electrónico",
+    description: "Crea tu firma de correo con nombre, cargo, logotipo y enlaces. Personaliza los colores, copia la firma con formato o descárgala en HTML.",
+  },
+  {
     href: "/herramientas/generador-clamp",
     label: "Generador de clamp",
     title: "Generador de clamp() para tipografía CSS",
