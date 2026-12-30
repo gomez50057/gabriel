@@ -9,7 +9,7 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EF959D" },
+    { media: "(prefers-color-scheme: light)", color: "#E7BD70" },
     { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
   ],
   colorScheme: "light dark",
@@ -19,7 +19,7 @@ export default function Layout({ children }) {
   return (
     <>
       <Navbar />
-      <main style={{ padding: "5rem 1rem" }}>{children}</main>
+      <main style={{ padding: "6rem 1rem 2rem" }}>{children}</main>
       <Footer />
     </>
   );
