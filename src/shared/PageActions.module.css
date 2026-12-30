@@ -1,0 +1,45 @@
+.floating {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: max(1rem, env(safe-area-inset-right));
+  display: grid;
+  gap: .6rem;
+  z-index: 70;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--heading);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.floating .icon {
+  width: 44px;
+  height: 44px;
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-mid);
+}
+
+.icon:is(:hover, :focus-visible), .floating .icon:last-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .floating .icon {
+    animation: appear .2s ease-out;
+    transition: transform .2s;
+  }
+  .floating .icon:hover { transform: translateY(-3px); }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}

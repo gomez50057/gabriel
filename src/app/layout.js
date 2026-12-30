@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Bodoni_Moda, Montserrat } from "next/font/google";
 import GoogleAnalytics from "@/shared/GoogleAnalytics/GoogleAnalytics";
+import PageActions from "@/shared/PageActions";
 import { AUTHOR_NAME, SITE_NAME, SITE_URL } from "@/config/site";
 
 const montserrat = Montserrat({
@@ -97,6 +98,7 @@ export default function RootLayout({ children }) {
       <body className={`${montserrat.variable} ${bodoniModa.variable}`}>
         <GoogleAnalytics />
         {children}
+        <PageActions />
       </body>
     </html>
   );
