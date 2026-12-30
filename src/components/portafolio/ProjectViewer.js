@@ -14,7 +14,7 @@ function ProjectRequest({ title, url }) {
   const sender = name.trim();
   const message = [
     `Hola, Gabriel. Soy ${sender || "[tu nombre]"}.`,
-    `Me interesa un proyecto similar a «${title}».\n${url}`,
+    `Me interesa un proyecto similar a "${title}".\n${url}`,
     note.trim(),
   ].filter(Boolean).join("\n\n");
   const subject = encodeURIComponent(`Solicitud de un proyecto similar a ${title}`);

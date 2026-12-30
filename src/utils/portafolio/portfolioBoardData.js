@@ -275,7 +275,7 @@ const details = {
     slug: "dazabi-cartel",
     description: "Cartel de DÁZABI sobre el cuidado de los océanos.",
     objective: "Invitar a reflexionar sobre la conservación del mar con una pregunta directa.",
-    result: "Una composición con tipografía azul, ilustraciones marinas y la pregunta «¿Cómo cuidamos los océanos?».",
+    result: 'Una composición con tipografía azul, ilustraciones marinas y la pregunta "¿Cómo cuidamos los océanos?".',
     tools: ["Ilustración", "Composición gráfica", "Tipografía"],
     rows: 6,
   },
