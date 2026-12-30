@@ -1,18 +1,10 @@
-import Navbar from '@/shared/Navbar';
-import Footer from "@/shared/Footer";
-import { PROJECT_EMAIL } from "@/config/site";
-import ImageBoard from "@/components/portafolio/ImageBoard";
+import { pageMetadata } from "@/lib/seo";
+import Portfolio from "@/components/portafolio/Portfolio";
 
+export const metadata = pageMetadata("/portafolio", "Portafolio de proyectos",
+  "Explora sitios web, plataformas públicas, proyectos de diseño gráfico, videos y modelos 3D de Gabriel Gómez. Consulta objetivos, resultados y tecnologías.");
 
 export default function Pageportafolio() {
-  return (
-    <>
-      <Navbar />
-      <main>
-        <ImageBoard />
-      </main>
-      <Footer email={PROJECT_EMAIL} />
-    </>
-  );
-};
+  return <Portfolio />;
+}
 
