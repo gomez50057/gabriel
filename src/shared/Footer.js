@@ -1,21 +1,25 @@
 import Image from "next/image";
+import { TELEGRAM_URL } from "@/config/site";
 import styles from "@/styles/shared/Footer.module.css";
 
 const imgBasePath = "/img/icons/";
 const year = new Date().getFullYear();
 
-const LINKS = [
-  { href: "mailto:gomez50057@gmail.com", label: "Enviar correo a gomez50057@gmail.com", icon: "email.png", text: "gomez50057@gmail.com", newTab: false },
-  { href: "https://t.me/gomez50057", label: "Abrir Telegram de gomez50057", icon: "telegram.png", text: "@gomez50057", newTab: true },
+const SOCIAL_LINKS = [
+  { href: TELEGRAM_URL, label: "Abrir Telegram de gomez50057", icon: "telegram.png", text: "@gomez50057", newTab: true },
   { href: "https://www.linkedin.com/in/gomez50057/", label: "Perfil de LinkedIn de gomez50057", icon: "linkedin.png", text: "/in/gomez50057", newTab: true },
   { href: "https://github.com/gomez50057", label: "Perfil de GitHub de gomez50057", icon: "github.png", text: "github.com/gomez50057", newTab: true },
 ];
 
-export default function Footer() {
+export default function Footer({ email = "gomez50057@gmail.com" }) {
+  const links = [
+    { href: `mailto:${email}`, label: `Enviar correo a ${email}`, icon: "email.png", text: email, newTab: false },
+    ...SOCIAL_LINKS,
+  ];
   return (
     <footer id="footer" className={styles.footer}>
       <div className={styles.footerRedes}>
-        {LINKS.map((it) => (
+        {links.map((it) => (
           <a
             key={it.href}
             href={it.href}
@@ -41,7 +45,7 @@ export default function Footer() {
           </div>
 
           <div className={styles.contactList}>
-            <p><span>Correo:</span> gomez50057@gmail.com</p>
+            <p><span>Correo:</span> {email}</p>
             <p><span>Telegram:</span> @gomez50057</p>
             <p><span>LinkedIn:</span> /in/gomez50057</p>
             <p><span>GitHub:</span> github.com/gomez50057</p>
