@@ -253,10 +253,19 @@
   filter: brightness(0) invert(1);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 520px) {
+  .header { width: calc(100% - 1.25rem); }
+  .inner { padding-inline: 12px; }
+  .right { gap: 6px; }
+  .redes { display: none; }
+}
+
+@media (max-width: 1150px) {
   .navDesktop {
     display: none;
   }
+
+  .right { grid-column: 3; }
 
   .burger {
     display: inline-block;
