@@ -1,92 +1,43 @@
-export default function ImageSettingsPanel({ image, disabled, onSettingsChange, onOptimize, styles }) {
-  if (!image) {
-    return (
-      <aside className={styles.panel}>
-        <div className={styles.panelHeader}>
-          <span className={styles.eyebrow}>Individual</span>
-          <h2>Configuracion individual</h2>
-          <p>Selecciona una imagen del catalogo para ajustar sus valores.</p>
-        </div>
-      </aside>
-    );
-  }
-
-  const settings = image.settings;
-  const updateSetting = (field, value) => {
-    onSettingsChange(image.id, {
-      ...settings,
-      [field]: value,
-    });
-  };
-
+export default function ImageSettingsPanel({ settings, disabled, onSettingsChange, styles }) {
   return (
-    <aside className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <span className={styles.eyebrow}>Individual</span>
-        <h2>Configuracion individual</h2>
-        <p>{image.originalName}</p>
+    <>
+      <div className={styles.fields}>
+        <label className={styles.quality}>
+          {settings.targetEnabled ? "Calidad máx." : "Calidad"} <output>{settings.quality} %</output>
+          <input type="range" min="1" max="100" aria-label="Calidad" value={settings.quality}
+            disabled={disabled} onChange={event => onSettingsChange({ quality: Number(event.target.value) })} />
+        </label>
+        <label>
+          Ancho máx. (px)
+          <input type="number" min="1" max="16383" step="1" placeholder="Original" value={settings.maxWidth} disabled={disabled}
+            onChange={event => onSettingsChange({ maxWidth: event.target.value === "" ? "" : Number(event.target.value) })} />
+        </label>
       </div>
-
-      <div className={styles.formGroup}>
-        <label htmlFor="image-quality">Calidad</label>
-        <input
-          id="image-quality"
-          type="range"
-          min="1"
-          max="100"
-          value={settings.quality}
-          disabled={disabled}
-          onChange={(event) => updateSetting("quality", Number(event.target.value))}
-        />
-        <span className={styles.valuePill}>{settings.quality}%</span>
+      <div className={styles.target}>
+        <label className={styles.toggle}>
+          <input type="checkbox" checked={settings.targetEnabled} disabled={disabled}
+            onChange={event => onSettingsChange({ targetEnabled: event.target.checked })} />
+          Peso objetivo
+        </label>
+        {settings.targetEnabled && (
+          <label>
+            <input type="number" aria-label="Peso objetivo en KB" min="1" step="1" required
+              value={settings.targetKB} disabled={disabled}
+              onChange={event => onSettingsChange({ targetKB: event.target.value === "" ? "" : Number(event.target.value) })} />
+            KB
+          </label>
+        )}
       </div>
-
-      <div className={styles.formGroup}>
-        <label htmlFor="image-width">Ancho maximo</label>
-        <input
-          id="image-width"
-          type="number"
-          min="1"
-          step="1"
-          value={settings.maxWidth}
-          disabled={disabled}
-          onChange={(event) => updateSetting("maxWidth", Number(event.target.value))}
-        />
-      </div>
-
-      <label className={styles.toggleLabel}>
-        <input
-          type="checkbox"
-          checked={settings.removeMetadata}
-          disabled={disabled}
-          onChange={(event) => updateSetting("removeMetadata", event.target.checked)}
-        />
-        Eliminar metadatos
-      </label>
-
-      <label className={styles.toggleLabel}>
-        <input
-          type="checkbox"
-          checked={settings.keepAspectRatio}
-          disabled={disabled}
-          onChange={(event) => updateSetting("keepAspectRatio", event.target.checked)}
-        />
-        Mantener proporcion
-      </label>
-
-      <label className={styles.toggleLabel}>
-        <input
-          type="checkbox"
-          checked={settings.preventUpscale}
-          disabled={disabled}
-          onChange={(event) => updateSetting("preventUpscale", event.target.checked)}
-        />
-        No agrandar imagenes pequenas
-      </label>
-
-      <button type="button" className={styles.primaryButton} disabled={disabled} onClick={() => onOptimize(image.id)}>
-        Optimizar imagen
-      </button>
-    </aside>
+      {[
+        ["keepAspectRatio", "Mantener proporción"],
+        ["preventUpscale", "No ampliar imágenes pequeñas"],
+      ].map(([field, label]) => (
+        <label className={styles.toggle} key={field}>
+          <input type="checkbox" checked={settings[field]} disabled={disabled}
+            onChange={event => onSettingsChange({ [field]: event.target.checked })} />
+          {label}
+        </label>
+      ))}
+    </>
   );
 }

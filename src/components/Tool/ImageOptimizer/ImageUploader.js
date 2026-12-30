@@ -1,55 +1,21 @@
-export default function ImageUploader({ disabled, onFilesSelect, onError, styles }) {
-  const handleFiles = (fileList) => {
-    const files = Array.from(fileList || []);
+import { Images, Plus, Upload } from "lucide-react";
 
-    if (!files.length) {
-      return;
-    }
-
-    onFilesSelect(files);
-  };
-
-  const handleDrop = (event) => {
-    event.preventDefault();
-
-    if (disabled) {
-      return;
-    }
-
-    handleFiles(event.dataTransfer.files);
-  };
-
-  const handleDragOver = (event) => {
-    event.preventDefault();
-  };
-
-  const handleChange = (event) => {
-    handleFiles(event.target.files);
-    event.target.value = "";
-  };
-
+export default function ImageUploader({ compact, disabled, onFilesSelect, styles }) {
   return (
-    <section className={styles.uploadPanel} onDrop={handleDrop} onDragOver={handleDragOver}>
-      <div className={styles.uploadText}>
-        <span className={styles.eyebrow}>Carga local</span>
-        <h2>Cargar imagenes</h2>
-        <p>Arrastra una o varias imagenes, o seleccionalas desde tu equipo.</p>
-        <p className={styles.fieldHint}>
-          Se aceptan PNG, JPG, JPEG, WEBP y otros formatos de imagen compatibles con el navegador.
-        </p>
-      </div>
-
-      <label className={styles.fileButton}>
-        Cargar imagenes
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          disabled={disabled}
-          onChange={handleChange}
-          onClick={() => onError("")}
-        />
-      </label>
-    </section>
+    <label className={styles.uploader}>
+      <input type="file" accept="image/*" multiple disabled={disabled} aria-label="Agregar imágenes"
+        onChange={event => {
+          onFilesSelect(event.target.files);
+          event.target.value = "";
+        }} />
+      {compact ? <><Plus size={18} /> Agregar</> : (
+        <>
+          <Images size={52} strokeWidth={1.5} />
+          <strong>Arrastra tus imágenes aquí</strong>
+          <span className={styles.primary}><Upload size={19} /> Seleccionar imágenes</span>
+          <small>JPG, PNG, WebP y otros formatos compatibles · Salida WebP</small>
+        </>
+      )}
+    </label>
   );
 }

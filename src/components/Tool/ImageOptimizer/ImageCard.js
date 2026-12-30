@@ -1,77 +1,43 @@
-import { formatBytes } from "@/lib/imageOptimizer/imageHelpers";
+import { Download, X, Zap } from "lucide-react";
+import Image from "next/image";
+import { settingsError } from "@/lib/imageOptimizer/webp.mjs";
+import { formatChange, formatBytes } from "@/lib/imageOptimizer/imageHelpers";
 
-const STATUS_LABELS = {
-  pending: "Pendiente",
-  processing: "Procesando",
-  optimized: "Optimizada",
-  error: "Error",
-};
+const labels = { pending: "Pendiente", queued: "En espera", processing: "Optimizando…", error: "Error" };
 
 export default function ImageCard({
-  image,
-  isActive,
-  disabled,
-  onSelect,
-  onToggle,
-  onOptimize,
-  onDownload,
-  onRemove,
-  styles,
+  image, isActive, disabled, onSelectImage, onToggleImage, onOptimizeImage,
+  onDownloadImage, onRemoveImage, includeLarger, styles,
 }) {
+  const { id, originalName, originalSize, optimizedBlob, status } = image;
+  const excluded = !includeLarger && optimizedBlob?.size > originalSize;
+  const label = excluded ? "Excluida por mayor peso" : optimizedBlob ? "Descargar" : "Optimizar";
   return (
-    <article className={isActive ? styles.imageCardActive : styles.imageCard}>
-      <div className={styles.cardTop}>
-        <label className={styles.selectionLabel}>
-          <input
-            type="checkbox"
-            checked={image.selected}
-            disabled={disabled}
-            onChange={() => onToggle(image.id)}
-          />
-          Seleccionar
-        </label>
-        <span className={styles.statusBadge}>{STATUS_LABELS[image.status] || image.status}</span>
-      </div>
-
-      <button type="button" className={styles.previewButton} onClick={() => onSelect(image.id)}>
-        <img src={image.optimizedUrl || image.originalUrl} alt={`Vista previa de ${image.originalName}`} />
+    <article className={styles.item} data-active={isActive}>
+      <input type="checkbox" aria-label={`Marcar ${originalName}`} checked={image.selected}
+        disabled={disabled} onChange={() => onToggleImage(id)} />
+      <button type="button" className={styles.preview} aria-pressed={isActive}
+        aria-label={`Comparar ${originalName}`} title={originalName} onClick={() => onSelectImage(id)}>
+        <Image unoptimized width={52} height={52} src={image.optimizedUrl || image.originalUrl} alt="" loading="lazy" />
+        <span>
+          <strong>{originalName}</strong>
+          <small>{formatBytes(originalSize)} {optimizedBlob
+            ? `→ ${formatBytes(optimizedBlob.size)} · ${formatChange(originalSize, optimizedBlob.size)}`
+            : `· ${labels[status]}`}</small>
+        </span>
       </button>
-
-      <div className={styles.cardBody}>
-        <h3>{image.originalName}</h3>
-        <dl className={styles.metaGrid}>
-          <div>
-            <dt>Peso original</dt>
-            <dd>{formatBytes(image.originalSize)}</dd>
-          </div>
-          <div>
-            <dt>Peso optimizado</dt>
-            <dd>{image.optimizedSize ? formatBytes(image.optimizedSize) : "-"}</dd>
-          </div>
-          <div>
-            <dt>Reduccion</dt>
-            <dd>{image.optimizedSize ? `${image.reductionPercentage}%` : "-"}</dd>
-          </div>
-        </dl>
-        {image.error && <p className={styles.cardError}>{image.error}</p>}
-      </div>
-
-      <div className={styles.cardActions}>
-        <button type="button" className={styles.smallButton} disabled={disabled} onClick={() => onOptimize(image.id)}>
-          Convertir a WebP
-        </button>
-        <button
-          type="button"
-          className={styles.smallButton}
-          disabled={disabled || !image.optimizedBlob}
-          onClick={() => onDownload(image.id)}
-        >
-          Descargar imagen
-        </button>
-        <button type="button" className={styles.textButton} disabled={disabled} onClick={() => onRemove(image.id)}>
-          Quitar
-        </button>
-      </div>
+      <button type="button" title={label} aria-label={`${label} ${originalName}`}
+        disabled={disabled || excluded || status === "processing" || status === "queued" || Boolean(settingsError(image.settings))}
+        onClick={() => optimizedBlob ? onDownloadImage(image) : onOptimizeImage(id)}>
+        {optimizedBlob ? <Download size={17} /> : <Zap size={17} />}
+      </button>
+      <button type="button" aria-label={`Quitar ${originalName}`} title="Quitar" disabled={disabled}
+        onClick={() => onRemoveImage(id)}><X size={17} /></button>
+      {image.error && <small className={styles.error}>{image.error}</small>}
+      {excluded && <small className={styles.warning}>Fuera de la descarga: el original pesa menos.</small>}
+      {optimizedBlob && image.settings.targetEnabled && optimizedBlob.size > image.settings.targetKB * 1024 && (
+        <small className={styles.warning}>Supera el objetivo de {image.settings.targetKB} KB</small>
+      )}
     </article>
   );
 }

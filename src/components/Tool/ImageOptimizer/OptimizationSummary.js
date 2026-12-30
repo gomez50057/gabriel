@@ -1,31 +1,15 @@
-import { formatBytes } from "@/lib/imageOptimizer/imageHelpers";
+import { formatChange, formatBytes } from "@/lib/imageOptimizer/imageHelpers";
 
-export default function OptimizationSummary({ images, styles }) {
-  const optimizedImages = images.filter((image) => image.optimizedBlob);
-  const originalTotal = optimizedImages.reduce((total, image) => total + image.originalSize, 0);
-  const optimizedTotal = optimizedImages.reduce((total, image) => total + image.optimizedSize, 0);
-  const reduction = originalTotal ? Math.max(0, Math.round(((originalTotal - optimizedTotal) / originalTotal) * 100)) : 0;
-
+export default function OptimizationSummary({ images, ready, downloads, styles }) {
+  const before = downloads.reduce((sum, image) => sum + image.originalSize, 0);
+  const after = downloads.reduce((sum, image) => sum + image.optimizedBlob.size, 0);
   return (
-    <section className={styles.summaryPanel}>
-      <div className={styles.summaryItem}>
-        <span>Imagenes optimizadas</span>
-        <strong>
-          {optimizedImages.length} / {images.length}
-        </strong>
-      </div>
-      <div className={styles.summaryItem}>
-        <span>Peso original</span>
-        <strong>{formatBytes(originalTotal)}</strong>
-      </div>
-      <div className={styles.summaryItem}>
-        <span>Peso optimizado</span>
-        <strong>{formatBytes(optimizedTotal)}</strong>
-      </div>
-      <div className={styles.summaryItem}>
-        <span>Reduccion</span>
-        <strong>{reduction}%</strong>
-      </div>
-    </section>
+    <div className={styles.summary}>
+      <strong>{ready.length} / {images.length} {ready.length === 1 ? "lista" : "listas"}</strong>
+      {ready.length !== downloads.length && <span>En la descarga: {downloads.length}</span>}
+      {downloads.length > 0 && (
+        <span>{formatBytes(before)} → {formatBytes(after)} · {formatChange(before, after)}</span>
+      )}
+    </div>
   );
 }
