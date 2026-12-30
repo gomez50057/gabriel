@@ -1,0 +1,64 @@
+.capacity {
+  margin-top: 1rem;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.capacityLabels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem 1.25rem;
+  color: var(--text);
+}
+
+.capacityLabels strong {
+  margin-right: auto;
+  color: var(--heading);
+}
+
+.capacity meter {
+  display: block;
+  width: 100%;
+  height: .5rem;
+  margin-top: .55rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--border);
+  appearance: none;
+}
+
+.capacity meter::-webkit-meter-bar {
+  background: transparent;
+  border: 0;
+}
+
+.capacity meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+
+.capacity meter::-moz-meter-bar {
+  background: var(--accent);
+}
+
+.capacity p {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .65rem 0 0;
+  padding: .6rem .8rem;
+  line-height: 1.5;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+@media (max-width: 560px) {
+  .capacityLabels {
+    justify-content: space-between;
+    column-gap: .5rem;
+  }
+
+  .capacityLabels strong {
+    width: 100%;
+  }
+}
