@@ -42,6 +42,7 @@ export const metadata = {
   },
   description,
   applicationName: SITE_NAME,
+  appleWebApp: { capable: true, title: "Gabriel Gómez", statusBarStyle: "default" },
   keywords: [
     "desarrollo web",
     "desarrollador web en Hidalgo",
@@ -77,7 +78,7 @@ export const metadata = {
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/img/logo.svg",
+    apple: "/pwa/apple-touch-icon.png",
   },
 };
 
