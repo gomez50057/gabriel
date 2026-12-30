@@ -7,6 +7,7 @@ import styles from "@/styles/blog/FullPost.module.css";
 import Snippet from "@/shared/blogStructure/Snippet";
 import { Fragment } from "react";
 import Image from "next/image";
+import { BookOpen, CircleCheck, CircleX, Info, Lightbulb, TriangleAlert } from "lucide-react";
 
 export { normalizeName } from "./normalizeName";
 
@@ -105,12 +106,15 @@ const parseFenceHeader = (rawHeader = "") => {
   return meta;
 };
 
+const errorCallout = { Icon: CircleX, label: "Error", className: styles.calloutDanger };
 const calloutVariants = {
-  info: styles.calloutInfo,
-  success: styles.calloutSuccess,
-  warning: styles.calloutWarning,
-  danger: styles.calloutDanger,
-  tip: styles.calloutTip,
+  info: { Icon: Info, label: "Información", className: styles.calloutInfo },
+  success: { Icon: CircleCheck, label: "Éxito", className: styles.calloutSuccess },
+  warning: { Icon: TriangleAlert, label: "Advertencia", className: styles.calloutWarning },
+  danger: errorCallout,
+  error: errorCallout,
+  tip: { Icon: Lightbulb, label: "Consejo", className: styles.calloutTip },
+  example: { Icon: BookOpen, label: "Ejemplo", className: styles.calloutExample },
 };
 
 export const renderDescription = (description) => {
@@ -261,21 +265,26 @@ export const renderDescription = (description) => {
         }
 
         case "callout": {
-          const variant = calloutVariants[block.variant] || calloutVariants.info;
+          const { Icon, label, className } = Object.hasOwn(calloutVariants, block.variant)
+            ? calloutVariants[block.variant]
+            : calloutVariants.info;
 
           return (
             <li key={`callout-${idx}`} className={styles.noBullet}>
-              <aside className={`${styles.callout} ${variant}`} role="note">
-                {block.title && (
-                  <h3 className={styles.calloutTitle}>
-                    {renderInlineWithStyles(block.title)}
-                  </h3>
-                )}
-                {block.text && (
-                  <p className={styles.calloutText}>
-                    {renderInlineWithStyles(block.text)}
-                  </p>
-                )}
+              <aside className={`${styles.callout} ${className}`} role="note" aria-label={label}>
+                <Icon className={styles.calloutIcon} strokeWidth={1.9} aria-hidden="true" />
+                <div>
+                  {block.title && (
+                    <h3 className={styles.calloutTitle}>
+                      {renderInlineWithStyles(block.title)}
+                    </h3>
+                  )}
+                  {block.text && (
+                    <p className={styles.calloutText}>
+                      {renderInlineWithStyles(block.text)}
+                    </p>
+                  )}
+                </div>
               </aside>
             </li>
           );
