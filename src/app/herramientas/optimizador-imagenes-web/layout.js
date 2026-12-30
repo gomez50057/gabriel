@@ -2,9 +2,9 @@ import Navbar from "@/shared/Navbar";
 import Footer from "@/shared/Footer";
 
 export const metadata = {
-  title: "Optimizador de imagenes web",
+  title: "Optimizador de imágenes web",
   description:
-    "Convierte imagenes a WebP, reduce peso y conserva calidad visual desde el navegador.",
+    "Convierte imágenes a WebP, ajusta el ancho y la calidad, compara los resultados y descarga tus archivos sin subirlos a un servidor.",
 };
 
 export const viewport = {
