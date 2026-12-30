@@ -1,12 +1,7 @@
 import { Link2, Mail } from "lucide-react";
 import CopyButton from "@/shared/CopyButton";
+import WhatsAppShare from "@/shared/WhatsAppShare";
 import styles from "@/styles/blog/PostShare.module.css";
-
-const whatsapp = (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path fillRule="evenodd" d="M12 2a10 10 0 0 0-8.7 14.94L2 22l5.18-1.3A10 10 0 1 0 12 2ZM8 6.8c-.36 0-.7.12-.98.44-.55.6-1.03 1.28-1.03 2.46 0 1.38 1 2.91 2.34 4.38 1.54 1.7 3.39 2.9 5.75 3.55 1.05.29 2.23.04 3.12-.67.46-.36.76-1.3.76-1.95 0-.24-.15-.35-.47-.5l-2.33-1.13c-.32-.14-.52-.16-.74.14l-1.01 1.22c-.2.24-.41.25-.72.1a8.2 8.2 0 0 1-3.56-3.12c-.18-.29-.1-.47.07-.65l.75-.94c.15-.24.17-.45.06-.71L9 7.2c-.14-.33-.34-.4-.58-.4Z" />
-  </svg>
-);
 
 const facebook = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -24,7 +19,6 @@ export default function PostShare({ title, url }) {
   const link = encodeURIComponent(url);
   const subject = encodeURIComponent(title);
   const channels = [
-    ["WhatsApp", `https://wa.me/?text=${subject}%0A${link}`, whatsapp],
     ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${link}`, facebook],
     ["X", `https://twitter.com/intent/tweet?text=${subject}&url=${link}`, xLogo],
     ["correo", `mailto:?subject=${subject}&body=${subject}%0D%0A${link}`, <Mail key="mail" />],
@@ -34,6 +28,7 @@ export default function PostShare({ title, url }) {
     <div className={styles.row} role="group" aria-label="Compartir artículo">
       <strong>Compartir:</strong>
       <div className={styles.actions}>
+        <WhatsAppShare className={styles.button} title={title} url={url} />
         {channels.map(([name, href, icon]) => (
           <a key={name} className={styles.button} href={href}
             target={href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer"
