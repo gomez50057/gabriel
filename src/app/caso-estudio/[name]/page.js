@@ -1,36 +1,38 @@
-import FullPost from '@/shared/blogStructure/FullPost';
-import { normalizeName } from '@/utils/renderText';
-import { blogPosts } from '@/utils/portafolio/caseStudy';
-import { notFound } from 'next/navigation';
-import Footer from '@/shared/Footer';
+import { notFound } from "next/navigation";
+import FullPost from "@/shared/blogStructure/FullPost";
+import Footer from "@/shared/Footer";
+import JsonLd from "@/shared/JsonLd";
+import { blogPosts } from "@/utils/portafolio/caseStudy";
+import { normalizeName } from "@/utils/normalizeName";
+import { pageMetadata, structuredPage } from "@/lib/seo";
 
 export function generateStaticParams() {
-  return blogPosts.map(post => ({
-    name: normalizeName(post.name),
-  }));
+  return blogPosts.map(post => ({ name: normalizeName(post.name) }));
 }
 
-const PostPage = async ({ params }) => {
-  const { name } = await params; // Obtén el parámetro dinámico "name" desde los params
+function getCase(name) {
+  const post = blogPosts.find(entry => normalizeName(entry.name) === name);
+  if (!post) notFound();
+  const path = "/caso-estudio/" + name;
+  const text = post.description.find(block => block.type === "p" && block.text)?.text || post.name;
+  const summary = text.replaceAll("*", "").replace(/\s+/g, " ").trim();
+  const description = summary.length > 175 ? summary.slice(0, 172).replace(/\s+\S*$/, "") + "..." : summary;
+  const metadata = pageMetadata(path, post.name, description, path + "/portada.jpg");
+  metadata.openGraph.type = "article";
+  return { post, metadata };
+}
 
-  // Normaliza el "name" de la URL y compara con el nombre en blogPosts
-  const post = blogPosts.find(
-    post => normalizeName(post.name) === name
-  );
+export async function generateMetadata({ params }) {
+  return getCase((await params).name).metadata;
+}
 
-  // Si no se encuentra el post, mandamos al 404 global (app/not-found.js)
-  if (!post) {
-    notFound();
-  }
-
+export default async function PostPage({ params }) {
+  const { post, metadata } = getCase((await params).name);
   return (
     <>
-      <div>
-        <FullPost post={post} featuredPosts={blogPosts} />
-      </div>
+      <JsonLd data={structuredPage(metadata, "Article", { headline: post.name, articleSection: post.category })} />
+      <FullPost post={post} featuredPosts={blogPosts} />
       <Footer />
     </>
   );
-};
-
-export default PostPage;
+}
