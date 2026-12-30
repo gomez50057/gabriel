@@ -483,7 +483,7 @@
   border: 0;
 }
 
-.fullImage {
+.viewer .fullImage {
   position: relative;
   background: var(--surface-soft);
   touch-action: pan-y pinch-zoom;
@@ -493,6 +493,37 @@
 .fullImage img {
   object-fit: contain;
   pointer-events: none;
+}
+
+.imageHint {
+  position: absolute;
+  inset: auto 0 1rem;
+  margin-inline: auto;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .55rem .85rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+  font-size: .85rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fullImage:not(:hover, :focus-visible) .imageHint {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .imageHint {
+    transition: opacity .18s ease, transform .18s ease;
+  }
 }
 
 @media (max-width: 800px) {

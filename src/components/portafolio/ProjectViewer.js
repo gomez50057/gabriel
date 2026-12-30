@@ -80,10 +80,9 @@ function ProjectRequest({ title, url }) {
   );
 }
 
-function ProjectDetails({ item }) {
+function ProjectDetails({ item, label }) {
   const url = new URL("/portafolio", SITE_URL);
   url.searchParams.set("proyecto", item.slug);
-  const label = item.videoId ? "Ver en YouTube" : item.label || "Visitar sitio";
 
   return (
     <section className={styles.details} aria-label="Ficha del proyecto">
@@ -109,9 +108,13 @@ function ProjectDetails({ item }) {
 export default function ProjectViewer({ items, currentId, onChange }) {
   const dialog = useRef(null);
   const start = useRef(null);
+  const dragged = useRef(false);
   const index = items.findIndex(item => item.id === currentId);
   const item = items[index];
   const multiple = items.length > 1;
+  const label = item.videoId ? "Ver en YouTube" : item.label || "Visitar sitio";
+  const linkedImage = Boolean(item.href && !item.videoId);
+  const Media = linkedImage ? "a" : "div";
 
   useEffect(() => {
     const node = dialog.current;
@@ -134,10 +137,11 @@ export default function ProjectViewer({ items, currentId, onChange }) {
   function swipe(event) {
     const point = start.current;
     start.current = null;
-    if (!point || !multiple) return;
+    if (!point) return;
     const dx = event.clientX - point.x;
     const dy = event.clientY - point.y;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    dragged.current = Math.hypot(dx, dy) > 10;
+    if (multiple && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
   }
 
   return (
@@ -159,8 +163,19 @@ export default function ProjectViewer({ items, currentId, onChange }) {
           <button type="button" title="Cerrar" aria-label="Cerrar" onClick={() => onChange(null)}><X /></button>
         </header>
         <div className={styles.viewerBody} key={item.id}>
-          <div className={styles.fullImage} data-video={Boolean(item.videoId)}
+          <Media className={styles.fullImage} data-video={Boolean(item.videoId)}
+            {...(linkedImage && {
+              href: item.href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              draggable: false,
+              "aria-label": `${label}: ${item.title} (abre en otra pestaña)`,
+              onClick: event => {
+                if (event.detail && dragged.current) event.preventDefault();
+              },
+            })}
             onPointerDown={event => {
+              dragged.current = false;
               if (!event.isPrimary) { start.current = null; return; }
               event.currentTarget.setPointerCapture(event.pointerId);
               start.current = { x: event.clientX, y: event.clientY };
@@ -173,8 +188,13 @@ export default function ProjectViewer({ items, currentId, onChange }) {
             ) : (
               <Image src={item.fullSrc || item.src} alt={item.title} unoptimized fill draggable={false} />
             )}
-          </div>
-          <ProjectDetails item={item} />
+            {linkedImage && (
+              <span className={styles.imageHint} aria-hidden="true">
+                {label} <ArrowUpRight size={17} />
+              </span>
+            )}
+          </Media>
+          <ProjectDetails item={item} label={label} />
         </div>
         {multiple && (
           <footer className={styles.viewerFooter}>
