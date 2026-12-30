@@ -28,6 +28,62 @@ export function toIsoDate(date) {
 
 const rawBlogPosts = [
   {
+    name: "Cómo optimizar imágenes para la web con WebP",
+    description: [
+      {
+        type: "p",
+        text: "Convierte imágenes JPG y PNG a WebP desde tu navegador. Compara la calidad con el original y ajusta el peso sin subir tus archivos a un servidor."
+      },
+      {
+        type: "link",
+        href: "/herramientas/optimizador-imagenes-web",
+        text: "Abrir el optimizador de imágenes web"
+      },
+      { type: "h2", text: "¿Cómo se cuida la calidad?" },
+      {
+        type: "p",
+        text: "El optimizador conserva las dimensiones originales y empieza con una calidad del **90 %**. Si el WebP pesa más que el original, prueba otros valores hasta el **85 %**. Cada intento parte de los mismos píxeles, sin volver a comprimir el resultado anterior."
+      },
+      {
+        type: "p",
+        text: "Si ya tienes un **WebP**, normalmente basta con quitar los metadatos **EXIF y XMP** sin recomprimir la imagen. En ese caso se conservan el perfil de color y la transparencia. Si no hay metadatos que eliminar, el archivo puede pesar lo mismo."
+      },
+      { type: "h2", text: "Qué tecnologías utiliza" },
+      {
+        type: "p",
+        text: "El código **JavaScript** usa **Canvas** y el codificador WebP del navegador. Cuando reduces el ancho a la mitad o menos, por ejemplo de 2400 a 1200 px, utiliza la biblioteca **Pica** para cuidar la nitidez de los bordes y los detalles finos."
+      },
+      {
+        type: "p",
+        text: "En navegadores compatibles, un **Web Worker** procesa las imágenes una por una en segundo plano con **OffscreenCanvas**. Así puedes seguir usando la página mientras se prepara el lote. Si estas funciones no están disponibles, la conversión se realiza con Canvas en la página."
+      },
+      { type: "h2", text: "Cómo usar el optimizador" },
+      {
+        type: "ul",
+        items: [
+          "**Carga tus imágenes.** Arrástralas al área de carga o pulsa **Seleccionar imágenes**. La conversión empieza automáticamente.",
+          "**Ajusta el peso si lo necesitas.** Activa **Peso objetivo** y escribe, por ejemplo, **100 KB**. La herramienta busca la mayor calidad que cabe en ese peso sin bajar automáticamente del **70 %**. Si no alcanza la meta, prueba con un ancho menor.",
+          "**Compara los detalles.** Mueve el deslizador de **Antes y después** sobre los bordes y el texto pequeño para revisar la nitidez.",
+          "**Descarga el resultado.** Pulsa **Descargar WebP** para una imagen o **Descargar ZIP** para el lote. La biblioteca **JSZip** agrupa los archivos en tu navegador y conserva sus nombres base."
+        ]
+      },
+      {
+        type: "p",
+        text: "**¿El original pesa menos?** El WebP queda fuera de la descarga para evitar que aumente el peso de tu sitio. Si necesitas ese formato, marca **Incluir en la descarga los WebP que pesan más que el original**."
+      },
+      {
+        type: "callout",
+        variant: "info",
+        title: "Ejemplo de la portada",
+        text: "El PNG original pesaba 1.9 MB y medía 2172 × 724 px. Con un ancho máximo de 1920 px y un objetivo de 100 KB, el optimizador generó un WebP de **99 KB** a **1920 × 640 px** con una calidad del **80 %**."
+      }
+    ],
+    date: "29 de diciembre, 2026",
+    image: "/img/tutoriales/optimizador-imagenes-web.png",
+    category: "Optimización Web",
+    featuredPosts: true
+  },
+  {
     name: "Tutorial para usar KoboToolbox sin conexión a Internet",
     description: [
       {
