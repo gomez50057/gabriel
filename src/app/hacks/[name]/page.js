@@ -2,11 +2,8 @@ import FullPost from "@/shared/blogStructure/FullPost";
 import Footer from "@/shared/Footer";
 import { AUTHOR_NAME, SITE_NAME, SITE_URL } from "@/config/site";
 import { blogPosts } from "@/utils/blog/blogData";
-import { normalizeName } from "@/utils/renderText";
+import { coverHeight, coverWidth, findPost, postParams } from "@/utils/blog/postRoutes";
 import { notFound } from "next/navigation";
-
-const findPost = (name) =>
-  blogPosts.find((post) => normalizeName(post.name) === name);
 
 const getSummary = (post) => {
   const firstParagraph = post.description?.find(
@@ -21,14 +18,9 @@ const getSummary = (post) => {
   return `${text.slice(0, 157).replace(/\s+\S*$/, "")}…`;
 };
 
-const getSocialImage = (post) =>
-  post.image?.toLowerCase().endsWith(".svg")
-    ? "/img/social/gabriel-gomez-open-graph.png"
-    : post.image;
+const getSocialImage = (path) => new URL(`${path}/portada.jpg`, SITE_URL).href;
 
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ name: normalizeName(post.name) }));
-}
+export const generateStaticParams = postParams;
 
 export async function generateMetadata({ params }) {
   const { name } = await params;
@@ -37,7 +29,7 @@ export async function generateMetadata({ params }) {
 
   const path = `/hacks/${name}`;
   const description = getSummary(post);
-  const socialImage = getSocialImage(post);
+  const socialImage = getSocialImage(path);
 
   return {
     title: post.name,
@@ -56,13 +48,20 @@ export async function generateMetadata({ params }) {
       modifiedTime: post.updatedAt,
       authors: [SITE_URL],
       tags: [post.category],
-      images: [{ url: socialImage, alt: post.name }],
+      images: [{
+        url: socialImage,
+        secureUrl: socialImage,
+        type: "image/jpeg",
+        width: coverWidth,
+        height: coverHeight,
+        alt: post.name,
+      }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.name,
       description,
-      images: [socialImage],
+      images: [{ url: socialImage, alt: post.name }],
     },
   };
 }
@@ -75,7 +74,7 @@ export default async function PostPage({ params }) {
   const path = `/hacks/${name}`;
   const description = getSummary(post);
   const url = new URL(path, SITE_URL).toString();
-  const image = new URL(getSocialImage(post), SITE_URL).toString();
+  const image = getSocialImage(path);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
